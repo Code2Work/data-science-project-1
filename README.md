@@ -7,7 +7,7 @@
 
 ### Mac / Linux
 ```bash
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -27,7 +27,7 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 
 1. PostgreSQL'in bilgisayarınızda kurulu ve çalışır durumda olduğundan emin olun.
 2. Tabloları kurun (iki yoldan biri):
-   - **pgAdmin ile:** `scripts/setup.sql` dosyasını Query Tool'da açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
+   - **pgAdmin ile:** Sol menüde **`postgres`** veritabanına sağ tıklayıp **Query Tool**'u açın (testler bu veritabanına bağlanır). `scripts/setup.sql` dosyasını burada açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
    - **Terminalden:** `data/questions.py` içindeki şifreyi kendi şifrenizle değiştirin, sonra `python scripts/init_db.py` çalıştırın.
 3. Tabloların doğru oluştuğundan emin olmak için her tabloya birer `SELECT *` sorgusu atın.
 
@@ -48,7 +48,7 @@ Kodlamaya başlamadan önce şu iki dosyada kendi bilgilerinizi güncellemeniz g
 
 - Sadece `data/questions.py` dosyasında çalışın.
 - Her `question_X_query()` fonksiyonu içindeki boş `cursor.execute('')` satırına SQL sorgunuzu yazın.
-- Diğer dosyaları değiştirmeyin.
+- Diğer dosyaları değiştirmeyin (`tests/test_question.py` içindeki `USER_ID` satırı hariç).
 
 ## Testleri Çalıştırma
 
@@ -120,17 +120,19 @@ python tests/test_question.py
 
 ## İpucu: Ayrı Schema Kullanmak
 
-Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), tabloları ayrı bir schema'da kurabilirsiniz. `scripts/setup.sql` dosyasının **en başına** şu iki satırı ekleyip dosyanın tamamını çalıştırın:
+Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), bu projenin tablolarını ayrı bir schema'da tutabilirsiniz:
 
-```sql
-CREATE SCHEMA IF NOT EXISTS data1;
-SET search_path TO data1;
-```
+1. `data/questions.py` dosyasının başındaki `schema = 'public'` satırını `schema = 'data1'` yapın.
+2. Tabloları kurun (iki yoldan biri):
+   - **Terminalden:** `python scripts/init_db.py` — `data1` schema'sını kendisi oluşturur ve tabloları oraya kurar.
+   - **pgAdmin ile:** `scripts/setup.sql`'i Query Tool'da açın, en başına şu iki satırı ekleyip tamamını çalıştırın. Bu iki satırı dosyaya **kaydetmeyin** (kaydettiyseniz pushlamadan önce silin):
 
-Tablolar `data1` schema'sında kurulur. Sorgularınızda da schema adını kullanın:
+     ```sql
+     CREATE SCHEMA IF NOT EXISTS data1;
+     SET search_path TO data1;
+     ```
+3. Sorgularınızı **schema öneki olmadan** yazın (`data1.` yazmayın). Testler `connect_db()` ile bağlanır ve önce `data1` schema'sına bakar.
 
-```sql
-SELECT * FROM data1.customers;
-```
+pgAdmin'de kendi sorgularınızı denerken Query Tool'un başında bir kez `SET search_path TO data1;` çalıştırın, sonra yine öneksiz yazın.
 
-> **Önemli:** Bu sadece localinizde çalışırken kolaylık için. Pushlarken `setup.sql`'e eklediğiniz iki satırı ve sorgulardaki `data1.` öneklerini kaldırın; GitHub'daki otomatik test (CI) tabloları `public` schema'da kurar.
+> Pushlarken `schema = 'data1'` satırını değiştirmenize gerek yok: GitHub'daki otomatik test (CI) `init_db.py` ile tabloları bu schema'da kurar ve testler aynı şekilde çalışır.

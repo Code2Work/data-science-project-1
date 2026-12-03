@@ -3,13 +3,18 @@ import psycopg2
 ## Bu değeri localinde çalışırken kendi passwordün yap. Ama kodu pushlarken 'postgres' olarak bırak.
 password = 'postgres'
 
+## Tabloları ayrı bir schema'ya kurduysan (README → "İpucu: Ayrı Schema Kullanmak") burayı o schema'nın adı yap.
+## Pushlarken değiştirmene gerek yok.
+schema = 'public'
+
 def connect_db():
     conn = psycopg2.connect(
     host="localhost",
     port=5432,
     database="postgres",
     user="postgres",
-    password=password)
+    password=password,
+    options=f"-c search_path={schema},public")
     return conn
 
 
