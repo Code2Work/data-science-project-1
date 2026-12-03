@@ -15,6 +15,50 @@ from data.questions import question_10_query, question_1_query, question_2_query
 USER_ID = 0  # ← BURAYI DEĞİŞTİR
 
 
+# ─────────────────────────────────────────────
+# Kurulum kontrolü (skoru etkilemez, sadece uyarır):
+# setup.sql yarım ya da birden fazla kez çalıştırılırsa tablolardaki satır
+# sayısı değişir ve testler anlamsız hatalar verir.
+# ─────────────────────────────────────────────
+BEKLENEN_SATIR = {"customers": 7, "products": 6, "orders": 7}
+
+
+def veri_kontrolu():
+    from data.questions import connect_db
+    try:
+        conn = connect_db()
+        cur = conn.cursor()
+        cur.execute(
+            """SELECT table_schema FROM information_schema.tables
+               WHERE table_type = 'BASE TABLE' AND table_name = ANY(%s)
+               GROUP BY table_schema HAVING COUNT(DISTINCT table_name) = %s""",
+            (list(BEKLENEN_SATIR), len(BEKLENEN_SATIR)),
+        )
+        semalar = [r[0] for r in cur.fetchall()]
+        durum = {}
+        for sema in semalar:
+            sayilar = {}
+            for tablo in BEKLENEN_SATIR:
+                cur.execute(f'SELECT COUNT(*) FROM "{sema}"."{tablo}"')
+                sayilar[tablo] = cur.fetchone()[0]
+            if sayilar == BEKLENEN_SATIR:
+                conn.close()
+                return None
+            durum[sema] = sayilar
+        conn.close()
+    except Exception as e:
+        return f"\n⚠️  Veritabanına bağlanılamadı: {e}\n   data/questions.py içindeki connect_db() bilgilerini (şifreni) kontrol et."
+    if not durum:
+        return "\n⚠️  Proje tabloları veritabanında bulunamadı. Önce scripts/setup.sql dosyasının tamamını çalıştır."
+    satirlar = ["", "⚠️  Tablolardaki satır sayısı beklenenden farklı:"]
+    for sema, sayilar in durum.items():
+        farklar = [f"{t} {s} (olması gereken {BEKLENEN_SATIR[t]})" for t, s in sayilar.items() if s != BEKLENEN_SATIR[t]]
+        satirlar.append(f"   [{sema}] " + ", ".join(farklar))
+    satirlar.append("   Kurulum birden fazla kez ya da yarım çalıştırılmış olabilir.")
+    satirlar.append("   scripts/setup.sql dosyasının TAMAMINI yeniden çalıştır (tabloları silip baştan kurar), sonra testleri tekrar çalıştır.")
+    return "\n".join(satirlar)
+
+
 def run_common_test(expected_data, tested_func):
     result = tested_func()
     assert result == expected_data
@@ -110,6 +154,9 @@ class ResultCollector:
 def run_tests():
     collector = ResultCollector()
     pytest.main(["tests"], plugins=[collector])
+    uyari = veri_kontrolu()
+    if uyari:
+        print(uyari)
     total = collector.passed + collector.failed
     print(f"\nToplam Basarili: {collector.passed}")
     print(f"Toplam Basarisiz: {collector.failed}")
