@@ -96,9 +96,9 @@ python tests/test_question.py
 
 2. **orders** tablosundaki en yüksek tutarlı **5 siparişi**, tüm sütunlarıyla birlikte listele. (`total_amount`'a göre azalan sırada)
 
-3. **products** tablosundan fiyatı en düşük **3 ürünü**, sadece **adları ve fiyatları** ile getir.
+3. **products** tablosundan fiyatı en düşük **3 ürünü**, sadece **adları ve fiyatları** ile getir. (`price`'a göre artan sırada)
 
-4. **customers** tablosundaki tüm müşterileri `signup_date`'e göre **eskiden yeniye** sırala. (Tüm sütunlar, LIMIT 10)
+4. **customers** tablosundaki tüm müşterileri `signup_date`'e göre **eskiden yeniye** sırala. (Tüm sütunlar)
 
 5. **products** tablosunda en fazla stoğa sahip ürünü, sadece **adı ve stock_quantity** ile getir. (1 kayıt)
 

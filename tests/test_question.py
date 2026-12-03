@@ -20,16 +20,18 @@ def run_common_test(expected_data, tested_func):
     assert result == expected_data
 
 def test_question_1_query():
-    # Fake data
+    # Soru sıralama istemiyor: sıradan bağımsız, satır satır karşılaştır
     expected_data = [
         ('Ali Veli', 'Turkey'),
         ('Ayşe Yılmaz', 'Turkey'),
         ('John Doe', 'USA'),
         ('Emma Brown', 'UK'),
         ('Carlos Mendez', 'Mexico'),
-        ('Merve Demir', 'Turkey')
+        ('Merve Demir', 'Turkey'),
+        ('Can Öztürk', 'Turkey')
     ]
-    run_common_test(expected_data, question_1_query)
+    result = question_1_query()
+    assert sorted(result) == sorted(expected_data)
     
 
 def test_question_2_query():
@@ -37,7 +39,7 @@ def test_question_2_query():
         (6, 5, datetime.date(2023, 6, 18), Decimal('1899.00')),
         (3, 3, datetime.date(2023, 1, 5), Decimal('1250.75')),
         (2, 2, datetime.date(2022, 6, 10), Decimal('499.99')),
-        (5, 4, datetime.date(2023, 5, 1), Decimal('329.50')),
+        (5, 4, datetime.date(2023, 7, 2), Decimal('329.50')),
         (1, 1, datetime.date(2022, 1, 15), Decimal('249.90'))
     ]
     run_common_test(expected, question_2_query)
@@ -49,17 +51,17 @@ def test_question_3_query():
 
 
 def test_question_4_query():
-    expected = [(3, 'John Doe', 'john.doe@example.com', 'USA', datetime.date(2020, 11, 15)), (2, 'Ayşe Yılmaz', 'ayse.yilmaz@example.com', 'Turkey', datetime.date(2021, 5, 3)), (6, 'Merve Demir', 'merve.d@example.com', 'Turkey', datetime.date(2021, 9, 30)), (1, 'Ali Veli', 'ali.veli@example.com', 'Turkey', datetime.date(2022, 1, 10)), (5, 'Carlos Mendez', 'carlos.m@example.com', 'Mexico', datetime.date(2022, 7, 12)), (4, 'Emma Brown', 'emma.b@example.co.uk', 'UK', datetime.date(2023, 2, 21))]
+    expected = [(3, 'John Doe', 'john.doe@example.com', 'USA', datetime.date(2020, 11, 15)), (2, 'Ayşe Yılmaz', 'ayse.yilmaz@example.com', 'Turkey', datetime.date(2021, 5, 3)), (6, 'Merve Demir', 'merve.d@example.com', 'Turkey', datetime.date(2021, 9, 30)), (1, 'Ali Veli', 'ali.veli@example.com', 'Turkey', datetime.date(2022, 1, 10)), (7, 'Can Öztürk', 'ozturk.can@example.com', 'Turkey', datetime.date(2022, 3, 25)), (5, 'Carlos Mendez', 'carlos.m@example.com', 'Mexico', datetime.date(2022, 7, 12)), (4, 'Emma Brown', 'emma.b@example.co.uk', 'UK', datetime.date(2023, 2, 21))]
     run_common_test(expected, question_4_query)
     
 
 def test_question_5_query():
-    expected = [('USB-C Cable', 100)]
+    expected = [('Gaming Keyboard', 150)]
     run_common_test(expected, question_5_query)
 
 
 def test_question_6_query():
-    expected = [(6, 5, datetime.date(2023, 6, 18), Decimal('1899.00'))]
+    expected = [(5, 4, datetime.date(2023, 7, 2), Decimal('329.50'))]
     run_common_test(expected, question_6_query)
 
 
@@ -78,7 +80,7 @@ def test_question_9_query():
 
 
 def test_question_10_query():
-    expected = [(1, 'Ali Veli', 'ali.veli@example.com', 'Turkey', datetime.date(2022, 1, 10)), (2, 'Ayşe Yılmaz', 'ayse.yilmaz@example.com', 'Turkey', datetime.date(2021, 5, 3)), (6, 'Merve Demir', 'merve.d@example.com', 'Turkey', datetime.date(2021, 9, 30))]
+    expected = [(1, 'Ali Veli', 'ali.veli@example.com', 'Turkey', datetime.date(2022, 1, 10)), (2, 'Ayşe Yılmaz', 'ayse.yilmaz@example.com', 'Turkey', datetime.date(2021, 5, 3)), (7, 'Can Öztürk', 'ozturk.can@example.com', 'Turkey', datetime.date(2022, 3, 25)), (6, 'Merve Demir', 'merve.d@example.com', 'Turkey', datetime.date(2021, 9, 30))]
     run_common_test(expected, question_10_query)
 
 
